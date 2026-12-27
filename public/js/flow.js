@@ -110,7 +110,8 @@
     if (list.length === 1) o.push({ id: 'more', t: L('Can go up to ' + rs(top * 1.25) + ' if needed', 'Zaroorat ho to ' + rs(top * 1.25) + ' tak', 'ज़रूरत हो तो ' + rs(top * 1.25) + ' तक', 'गरज असल्यास ' + rs(top * 1.25) + ' पर्यंत', 'જરૂર પડે તો ' + rs(top * 1.25) + ' સુધી'), set: 'About ' + rs(top) + ', up to ' + rs(top * 1.25) + ' with approval', then: ['Ask before crossing ' + rs(top), 'Gives room for one bigger feature'] });
     return [...o, { ...ask, best: 0, cost: '' }];
   }
-  function pageOptions(quote) { const m = /(\d{1,3})\s*(?:-|to|se|से)?\s*(\d{1,3})?/.exec((root.SpecEngine || require('./engine.js')).normDigits(String(quote || ''))), n = m && +(m[2] || m[1]); if (!n || n > 200) return OPT.scope; const p = n === 1 ? ['1 page', '1 पेज', '1 पान', '1 પેજ'] : [n + ' pages', n + ' पेज', n + ' पाने', n + ' પેજ'];
+  function pageOptions(quote) { if (/product|item|sku|प्रोडक्ट|उत्पाद|सामान/i.test(quote || '')) return OPT.scope;   // 60 products are not 60 pages
+    const m = /(\d{1,3})\s*(?:-|to|se|से)?\s*(\d{1,3})?/.exec((root.SpecEngine || require('./engine.js')).normDigits(String(quote || ''))), n = m && +(m[2] || m[1]); if (!n || n > 200) return OPT.scope; const p = n === 1 ? ['1 page', '1 पेज', '1 पान', '1 પેજ'] : [n + ' pages', n + ' पेज', n + ' पाने', n + ' પેજ'];
     return [{ id: 'n' + n, best: 1, t: L(p[0] + ', not more', p[0] + ', isse zyada nahi', p[1] + ', इससे ज़्यादा नहीं', p[2] + ', यापेक्षा जास्त नाही', p[3] + ', આનાથી વધુ નહીં'), set: p[0] + ' at most, names to be listed', then: ['Any page after that is extra work', 'Get the page names before design'], cost: 'New page ideas will cost extra.' }, ...OPT.scope.filter(o => o.id !== 'five' || n > 5 || n < 3).map(o => ({ ...o, best: 0, cost: '' }))]; }
   const optionsFor = (slot, quote, now) => slot === 'deadline' ? dateOptions(quote, now || new Date()) : slot === 'budget' ? budgetOptions(quote) : slot === 'scope' ? pageOptions(quote) : OPT[slot] || [];
 
@@ -125,9 +126,30 @@
       if (i.slot === 'content') { const h = /^Client provides: (.+)$/.exec(i.value); if (h) { const has = w => w.test(h[1]), miss = [[/text|content|copy/i, 'text'], [/photo|image|picture/i, 'photos'], [/logo/i, 'logo']].filter(x => !has(x[0])).map(x => x[1]); i.value = 'Client sends ' + h[1]; if (miss.length && miss.length < 3 && miss.includes('text')) { i.status = 'unclear'; i.reason = 'Only the ' + h[1] + ' are settled. Who gives the ' + miss.join(' and ') + '?'; } } }
       if (i.value) i.value = i.value[0].toUpperCase() + i.value.slice(1); }
     r.items.forEach(i => { if (i.reason) i.reason = i.reason.replace(/\s+[—–]\s+/g, '. ').replace(/\. ([a-z])/g, (m, c) => '. ' + c.toUpperCase()); });
+    // "45k se zyada nahi" is a budget even when nobody says the word budget
+    const cap = !r.items.some(i => i.slot === 'budget' && i.status !== 'missing') && /(?:₹|rs\.?\s*)?\d[\d,.]*\s*(?:k|hazaa?r|lakhs?|हज़ार|हजार|लाख)\s*(?:rupaye|rupees|रुपये)?\s*(?:se|से)\s*(?:zyada|jyada|jyaada|upar|ज़्यादा|ज्यादा|ऊपर)\s*(?:nahi|nahin|nhi|mat|नहीं)/i.exec(t);
+    if (cap) { const m = r.items.findIndex(i => i.slot === 'budget'), it = { id: 'cap', slot: 'budget', label: 'Budget', value: 'Not more than ' + /^.*?(?:k|hazaa?r|lakhs?|हज़ार|हजार|लाख)/i.exec(cap[0])[0], status: 'confirmed', quote: { start: cap.index, end: cap.index + cap[0].length, text: cap[0] }, reason: '', source: 'rules' }; if (m >= 0) r.items[m] = it; else r.items.push(it); r.questions = r.questions.filter(q => q.slot !== 'budget'); }
     r.warnings = E.redFlags(text).map(f => ({ title: f.title, quote: f.quote }));
     const late = /(?:payments?|paise|paisa)\s+(?:baad\s*me(?:in)?|later|phir)|पैसे\s*बाद|पेमेंट\s*बाद/i.exec(text); if (late && !r.warnings.some(w => /pay|money/i.test(w.title))) r.warnings.unshift({ title: 'Payment comes later. Agree on part payment before you start.', quote: late[0] });
     return r;
+  }
+  /* A pasted or exported WhatsApp chat: works out who said what, so the freelancer's own words are never read as the client's. */
+  const HEADS = [/^\u200e?\[(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}),?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?\]\s*(?:([^:]{1,60}?):\s)?/i, /^\u200e?\[\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?,?\s+(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})\]\s*(?:([^:]{1,60}?):\s)?/i, /^\u200e?(\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}),?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:[ap]\.?m\.?)?\s*[-–]\s*(?:([^:]{1,60}?):\s)?/i];
+  function chat(text) {
+    const msgs = []; let cur = null; for (const line of String(text).replace(/[\u202f\u00a0]/g, ' ').split(/\r?\n/)) { let m = null; for (const h of HEADS) if ((m = h.exec(line))) break;
+      if (m) { cur = m[2] ? { who: m[2].replace(/^[~\s\u200e]+/, '').trim(), text: line.slice(m[0].length).trim() } : null; if (cur) msgs.push(cur); } else if (cur) cur.text += '\n' + line; }
+    const good = msgs.map(m => ({ who: m.who, text: m.text.replace(/\u200e/g, '').replace(/<(?:media omitted|attached:[^>]*|this message was edited)>/gi, '').replace(/^(?:image|video|audio|sticker|gif|document|contact card) omitted$/i, '').replace(/^(?:this message was deleted|you deleted this message)\.?$/i, '').trim() })).filter(m => m.text);
+    if (good.length < 2) return null; const people = []; for (const m of good) { let p = people.find(x => x.name === m.who); if (!p) people.push(p = { name: m.who, n: 0, first: m.text.slice(0, 90) }); p.n++; }
+    return { msgs: good, people };
+  }
+  const from = (c, who) => c.msgs.filter(m => m.who === who).map(m => m.text).join('\n');
+
+  /* History: changes by the same person within half an hour are one version. */
+  function record(vers, who, name, before, after, answers, now) {
+    const ch = []; after.forEach((l, i) => { const b = before[i]; if (b.value !== l.value || b.status !== l.status) ch.push({ slot: l.slot, from: b.status === 'missing' ? '' : b.value, to: l.status === 'missing' ? '' : l.value, o: l.o }); }); if (!ch.length) return vers;
+    const v = vers.slice(), last = v[v.length - 1], copy = JSON.parse(JSON.stringify(answers));
+    if (last && last.who === who && who !== 'back' && now - last.at < 18e5) { const all = last.changes.map(c => ({ ...c })); ch.forEach(c => { const o = all.find(x => x.slot === c.slot); if (o) { o.to = c.to; o.o = c.o; } else all.push(c); }); v[v.length - 1] = { ...last, at: now, name: name || last.name, changes: all.filter(c => c.from !== c.to), answers: copy }; if (!v[v.length - 1].changes.length) v.pop(); }
+    else v.push({ at: now, who, name: name || '', changes: ch, answers: copy }); return v.slice(-40);
   }
   /* One line per decision: what we know, who said it, and the words that prove it. */
   function lines(r, answers) {
@@ -136,9 +158,9 @@
       const its = r.items.filter(i => i.slot === s.id), sure = its.filter(i => i.status === 'confirmed'), hazy = its.filter(i => i.status === 'unclear'), a = answers[s.id], q = r.questions.find(x => x.slot === s.id);
       const clash = (r.conflicts || []).find(c => c.slot === s.id), need = clash || hazy.length || !sure.length, base = { id: 'B' + String(k + 1).padStart(2, '0'), slot: s.id, name: SHORT[s.id], quotes: its.filter(i => i.quote && i.quote.text).map(i => i.quote), q, ask: q ? q.q : s.q };
       const said = sure.map(i => i.value).filter((v, i, z) => z.indexOf(v) === i).join(', ').replace(/, Named pages: /, ', including ');
-      if (a) out.push({ ...base, status: 'confirmed', by: a.by, value: a.keep && said ? said + '. ' + a.text : a.text, answered: true });
+      if (a) out.push({ ...base, status: 'confirmed', by: a.by, value: a.keep && said ? said + '. ' + a.text : a.text, answered: true, o: a.o, known: a.keep ? said : '' });
       else if (!need) out.push({ ...base, status: 'confirmed', by: 'message', value: said });
-      else if (clash) out.push({ ...base, status: 'unclear', clash: true, value: 'Two different answers: ' + clash.mentions.map(m => '"' + (m.quote ? m.quote.text : m.value) + '"').join(' and '), known: said });
+      else if (clash) out.push({ ...base, status: 'unclear', clash: clash.mentions.map(m => m.quote ? m.quote.text : m.value), value: 'Two different answers: ' + clash.mentions.map(m => '"' + (m.quote ? m.quote.text : m.value) + '"').join(' and '), known: said });
       else if (hazy.length) out.push({ ...base, status: 'unclear', value: hazy.map(i => i.quote && i.quote.text ? '"' + i.quote.text + '"' : i.value).join(', '), why: hazy[0].reason, known: said });
       else out.push({ ...base, status: 'missing', value: 'Not mentioned' });
     });
@@ -150,11 +172,9 @@
   function queue(ls, redo) { const R = risk(ls, redo); return ls.filter(l => l.status !== 'confirmed').map(l => ({ ...l, hours: R.of(l), blocks: WORK.filter(w => w.needs.includes(l.slot)) })).sort((a, b) => b.hours + b.blocks.length * 2 - a.hours - a.blocks.length * 2); }
   function work(ls) { const open = new Set(ls.filter(l => l.status !== 'confirmed').map(l => l.slot)); return WORK.map(w => ({ ...w, waiting: w.needs.filter(n => open.has(n)), ready: !w.needs.some(n => open.has(n)) })); }
   function checklist(ls, r) {
-    const v = s => { const l = ls.find(x => x.slot === s); return l && l.status === 'confirmed' ? l : null; }, out = [], add = (text, from) => out.push({ text, from });
-    if (v('scope')) add('Pages: ' + v('scope').value, v('scope').id); r.items.filter(i => i.slot === 'features' && i.status === 'confirmed').forEach(i => add(i.value[0].toUpperCase() + i.value.slice(1) + ', tested with a real entry', 'B03'));
-    if (v('features') && v('features').answered) add(v('features').value + ', tested with a real entry', 'B03');
-    if (v('content')) add(v('content').value, v('content').id); if (v('design')) add('Design: ' + v('design').value, v('design').id); if (v('platform')) add('Checked on: ' + v('platform').value, v('platform').id);
-    if (v('tech')) add(v('tech').value, v('tech').id); if (v('deadline')) add((/^Live/.test(v('deadline').value) ? '' : 'Live by ') + v('deadline').value, v('deadline').id); add('Logins and files handed to the client', ''); return out.filter((x, i) => out.findIndex(y => y.text === x.text) === i);
+    const v = s => ls.find(x => x.slot === s && x.status === 'confirmed'), out = [], add = (k, head, line, value, tail) => out.push({ k, head, line, value, tail: tail || '', text: (head ? head + ': ' : '') + (value || line.value) + (tail ? ', ' + tail : '') }), TEST = 'tested with a real entry';
+    if (v('scope')) add('scope', 'Pages', v('scope')); r.items.filter(i => i.slot === 'features' && i.status === 'confirmed').forEach(i => add('f' + i.value, '', null, i.value[0].toUpperCase() + i.value.slice(1), TEST)); if (v('features') && v('features').answered) add('features', '', v('features'), null, TEST);
+    if (v('content')) add('content', '', v('content')); if (v('design')) add('design', 'Design', v('design')); if (v('platform')) add('platform', 'Checked on', v('platform')); if (v('tech')) add('tech', '', v('tech')); if (v('deadline')) add('deadline', 'Launch', v('deadline')); add('hand', '', null, 'Logins and files handed to the client'); return out;
   }
   const cleanAnswer = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   /* A typed answer must really settle the point. "Soon" is not a date. */
@@ -164,6 +184,6 @@
   }
   const B64 = { enc: s => { const b = typeof Buffer !== 'undefined' ? Buffer.from(s, 'utf8').toString('base64') : btoa(String.fromCharCode(...new TextEncoder().encode(s))); return b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }, dec: s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); return typeof Buffer !== 'undefined' ? Buffer.from(s, 'base64').toString('utf8') : new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))); } };
   const pack = o => B64.enc(JSON.stringify(o)), unpack = s => { try { return JSON.parse(B64.dec(s)); } catch (e) { return null; } };
-  const api = { read, LANGS, REDO, SHORT, WHY, OPT, WORK, optionsFor, lines, risk, queue, work, checklist, checkTyped, cleanAnswer, pack, unpack, nice };
+  const api = { read, chat, from, record, LANGS, REDO, SHORT, WHY, OPT, WORK, optionsFor, lines, risk, queue, work, checklist, checkTyped, cleanAnswer, pack, unpack, nice };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Flow = api;
 })(typeof self !== 'undefined' ? self : this);

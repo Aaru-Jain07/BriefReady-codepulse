@@ -1,73 +1,189 @@
-# BriefReady
+<div align="center">
 
-**Paste a messy client message. Get a clear brief where every line points back to the client's own words.**
+<img src="docs/banner.svg" width="100%" alt="BriefReady. Your client said simple website. Now what?">
 
-![BriefReady showing which parts of a client message are clear, unclear and missing](docs/img/check.jpg)
+<!-- live -->
 
-## Try it in one minute
+<img src="docs/img/check.jpg" width="92%" alt="BriefReady reading a bakery message: 2 clear, 5 unclear, 7 missing, with a thread from a line to the client's words">
 
-1. Open the site and press **See a real example**.
-2. Point at any line. A thread shows the client's words behind it.
-3. Press **Settle open points**. Each question shows what your answer will change.
-4. Press **Let the client answer**, make a link, and open it as the client. Try it in Hindi.
-5. Go back. The answers are already in the brief. Copy it, print it or download it for Word.
+### Paste a messy client message. Get a clear brief where every line points back to the client's own words.
 
-## What is different
+![Packages](https://img.shields.io/badge/packages%20to%20install-0-74206f?style=for-the-badge)
+![Checks](https://img.shields.io/badge/automatic%20checks-16-1b6b34?style=for-the-badge)
+![Reads](https://img.shields.io/badge/reads-11%20languages-b07800?style=for-the-badge)
+![Client link](https://img.shields.io/badge/client%20link-5%20languages-b07800?style=for-the-badge)
+![Keys](https://img.shields.io/badge/API%20keys%20needed-0-74206f?style=for-the-badge)
 
-Questions are not in a random list. They are ordered by how many hours you would redo if you guessed wrong, and by how many jobs are stuck until you know. The hours are our own starting estimates, and you can change each one.
+**Team Table For Two** · Aaradhya Jain (leader) · Aaditya Kore
 
-| Ask | Client link | Brief |
-|---|---|---|
-| ![One question with ready answers](docs/img/ask.jpg) | ![The client page in Hindi](docs/img/client.jpg) | ![The finished brief](docs/img/brief.jpg) |
+[Round 1 PDF](pdf/BriefReady-Round1.pdf) · [Run it](#-run-it) · [What is real and what is not yet](#-what-is-real-and-what-is-not-yet)
 
-## Run it
+</div>
 
-You need Node 20 or newer. There is nothing to install.
+---
 
-```
-python dev_server.py     # or: npm start
-npm test
-```
+## ⚡ 60-second summary for judges
 
-## Put it on Vercel
+| | |
+|---|---|
+| **What it is** | A website for freelancers and small studios. Paste the client's message or a WhatsApp chat. It shows what is clear, unclear and missing, asks the right questions, and builds a brief both sides can agree on. |
+| **The problem** | “Bhai ek simple website chahiye, Diwali se pehle, 40k ke aas paas.” That sounds clear, but 12 of the 14 decisions a developer needs are still open. People guess, build, and then build again without pay. |
+| **Try it** | Open the site and press **See a real example**. No sign-up. |
+| **What is different** | It asks first about the guess that would cost the most hours · Every line is joined to the exact words behind it · The client answers by tapping, in their own language, on a link · A guess is never shown as a fact |
+| **Works without** | Any key, account or database. Those only add extras. |
+| **Honest limits** | We tested the reader on 148 messages we wrote ourselves. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
-Import the repository and press Deploy. Everything works without any keys: the client link carries the questions and answers inside itself.
+![The whole flow: paste, check, ask, brief](docs/demo.gif)
 
-Two optional upgrades, both set on the server only (see `.env.example`):
+## ▶ Judge's 3-minute tour
 
-- **Upstash Redis** (Vercel, Storage): short client links, and answers appear by themselves.
-- **Groq or Gemini key**: a second reader for unusual wording. Its suggestion is dropped unless the exact words and numbers are in the message. Phone numbers and emails are hidden before anything is sent.
+1. **See a real example.** Press the button on the first page. The bakery message opens: 2 clear, 5 unclear, 7 missing.
+2. **Point at a line.** A thread runs to the client's words. Look at the warning too: “Payment baad mein” is read as a payment risk, not as an online payment feature.
+3. **Settle the open points.** The first question is the costliest one. Pick an answer and watch the hours at risk fall.
+4. **Let the client answer.** Make a link, open it as the client, and change the language to Hindi.
+5. **Go back to the brief.** Each line says who decided it. Press **See all versions** to see what changed, or go back to an older one.
+6. **Take it with you.** Copy, print or download it for Word.
+7. **Change the site language** to Hinglish or हिंदी in the top bar.
+8. **Try a chat.** Start again with the WhatsApp sample. It asks who the client is and reads only that person.
 
-## How it is built
+## 📸 Pictures
+
+<table>
+<tr><td width="50%"><img src="docs/img/ask.jpg" alt="One question with ready answers and hours at risk"><br>One question at a time, with what each answer changes</td><td width="50%"><img src="docs/img/brief.jpg" alt="The finished brief"><br>The finished brief. Every line says who decided it</td></tr>
+<tr><td width="50%"><img src="docs/img/chat.jpg" alt="Choosing the client in a WhatsApp chat"><br>A WhatsApp chat: choose the client, the rest is ignored</td><td width="50%"><img src="docs/img/versions.jpg" alt="Version history"><br>Every version, with the old and the new words</td></tr>
+<tr><td width="50%"><img src="docs/img/hindi.jpg" alt="The tool in Hindi"><br>The whole site also works in Hinglish and Hindi</td><td width="50%"><img src="docs/img/link.jpg" alt="The link is ready for WhatsApp"><br>The client link, ready for WhatsApp</td></tr>
+</table>
+
+<div align="center">
+<img src="docs/img/client.jpg" width="30%" alt="Client page in Hindi"> <img src="docs/img/client-hinglish.jpg" width="30%" alt="Client page in Hinglish"> <img src="docs/img/client-check.jpg" width="30%" alt="Client checks the answers before sending">
+
+What the client sees on a phone: Hindi, Hinglish, and a last look before sending
+</div>
+
+## 🎨 The look
+
+- **Paper, ink and a highlighter.** The page is a light jamun tint, the ink is dark plum, and yellow marks the words that are still unclear. It looks like somebody read the message with a pen in hand.
+- **Colour has a meaning.** Green is clear, yellow is unclear, red is missing. The words say it too, so nothing depends on colour alone.
+- **One moving idea: the thread.** It joins a line of the brief to the words behind it. No words, no thread.
+- **Type:** Bricolage Grotesque for headings, Figtree for reading, Mukta for Hindi and Marathi. All are served from this site.
+
+## 🧰 What it does
+
+| For the freelancer | |
+|---|---|
+| 💬 **Paste anything** | A message, an exported WhatsApp chat, a Word file or a PDF. |
+| 🔍 **Check** | 14 decisions, each marked clear, unclear or missing, with the exact words. |
+| ⚠️ **Warnings** | Pay-later terms, and two different budgets or dates in one message. |
+| 🎯 **Costliest question first** | Order comes from the hours you would redo and the jobs that are stuck. You can change the hours. |
+| 📅 **Real dates** | “Diwali se pehle” becomes a date to choose. |
+| 🕘 **Versions** | Who changed what and when, and a way back. |
+| 📄 **Brief and checklist** | Edit any line, copy, print or open in Word. |
+
+| For the client | |
+|---|---|
+| 🔗 **A link, no account** | Opens on any phone. |
+| 🗣️ **Own language** | English, Hinglish, Hindi, Marathi or Gujarati. |
+| 👆 **Taps, not typing** | Ready answers, or their own words. “Soon” is not accepted as a date. |
+| ✅ **A last look** | They see every answer before sending it. |
+
+## 🏗️ How it is built
 
 ```mermaid
 flowchart LR
-  M[Client message] --> R[Reading rules<br>14 decisions, exact quotes]
-  R --> C[Clear, unclear, missing]
-  C --> Q[Questions, costliest guess first]
-  Q --> Y[You answer]
-  Q --> L[Client answers on a link]
-  Y --> B[Brief with proof]
-  L --> B
+  subgraph Browser
+    M[Message or WhatsApp chat] --> R[Reading rules<br>14 decisions, exact quotes]
+    R --> C[Clear, unclear, missing]
+    C --> Q[Questions, costliest guess first]
+    Q --> B[Brief, checklist, versions]
+  end
+  Q -->|link| P[Client page<br>5 languages]
+  P -->|answers| B
+  P <--> S[Small server<br>api/index.js]
+  S <--> D[(Upstash Redis<br>optional, 60 days)]
+  R -.->|only if a key is set| S
+  S -.-> A[Groq or Gemini<br>optional second reader]
 ```
+
+**What happens when the client answers**
+
+```mermaid
+sequenceDiagram
+  participant F as Freelancer
+  participant S as Server
+  participant C as Client
+  F->>S: Open questions
+  S-->>F: Link and a private key
+  F->>C: Link on WhatsApp
+  C->>S: Taps answers, checks them, sends once
+  S->>S: Checks every answer again
+  F->>S: Any answers? (with the private key)
+  S-->>F: Answers
+  F->>F: Brief fills in, new version saved
+```
+
+**How one line becomes clear**
+
+```mermaid
+stateDiagram-v2
+  [*] --> Missing: no words found
+  [*] --> Unclear: words found, but vague or two different ones
+  [*] --> Clear: exact words, one firm answer
+  Missing --> Clear: client or freelancer answers
+  Unclear --> Clear: client or freelancer answers
+  Clear --> Clear: freelancer changes it, version saved
+```
+
+**How the order of questions is decided**
+
+`hours at risk + 2 × jobs that are stuck`. A missing answer counts for all of its hours and a vague one for 60%. In the bakery message, “simple” leaves 7 of the 12 page hours at risk and 3 jobs waiting: 7 + 2 × 3 = 13, the highest score, so pages are asked first. The hours are our own starting estimates for a small website.
+
+## 🔌 Optional extras, and what happens without them
+
+| Extra | What it adds | Without it |
+|---|---|---|
+| Upstash Redis | Short links. Answers appear in the brief by themselves. | The link carries the questions, and the client sends the answers back as a link. |
+| Groq or Gemini key | A second reader for unusual wording. | The rules have already given a full result. |
+
+**The AI is never trusted by itself.** Its line is dropped unless its exact quote is in the message and every number in it was written by the client. Phone numbers and emails are hidden before anything is sent. Keys stay on the server and never reach the browser.
+
+## 🧭 What is real and what is not yet
+
+| Real today | Not yet |
+|---|---|
+| Reading, questions, client link, brief, versions, three site languages | Client agreeing with a one-time code (Round 3) |
+| Works with no keys and no database | Marking extra work in later messages (Round 3) |
+| 16 automatic checks | Price range from agreed lines (Round 3) |
+| Reader tested on 148 messages we wrote and marked ourselves | A test on real messages from other people (Round 2). We expect a lower score. |
+| Client page in five languages | A check by native Marathi and Gujarati speakers |
+| Text chats and files | Screenshots and voice notes |
+
+Drafts are kept in one browser. There are no accounts.
+
+## 🚀 Run it
+
+You need Node 20 or newer. There is nothing to install.
+
+```bash
+python dev_server.py     # or: npm start
+npm test                 # 16 checks
+```
+
+**On Vercel:** import the repository, keep the preset on **Other**, and press Deploy. For the extras, connect Upstash Redis in Storage or add a key from `.env.example` in Settings, then deploy again.
+
+## 📁 What is where
 
 | Path | What it does |
 |---|---|
 | `public/js/engine.js` | Reads the message. Rules only, no network |
-| `public/js/flow.js` | Question order, ready answers, what each open point blocks |
+| `public/js/flow.js` | WhatsApp chats, question order, ready answers, versions |
 | `public/js/app.js`, `reply.js` | The tool and the client page |
-| `api/index.js` | Saved links, answers, optional AI reader |
-| `test/run.test.js` | 13 checks for the rules, the links and the server |
+| `public/js/i18n.js` | Hinglish and Hindi for the whole site |
+| `api/index.js` | Saved links, answers, optional second reader |
+| `test/run.test.js` | Checks for the rules, links, languages and server |
 | `pdf/` | The Round 1 PDF and the script that makes it |
 
-## What it cannot do yet
+## 🙏 Credits
 
-- The reader was tested on 148 messages we wrote ourselves. Real messages will be harder.
-- Translations on the client link need a check by native speakers.
-- There is no sign-off by code, no change tracking and no pricing. These are planned for Rounds 2 and 3.
+Fonts: Bricolage Grotesque, Figtree and Mukta (SIL Open Font License). The reading rules started in our own earlier BriefReady project. We used Claude, an AI assistant, to help write code and text.
 
-## Credits
-
-Fonts: Bricolage Grotesque, Figtree and Mukta (SIL Open Font License). The reading rules started in our earlier BriefReady project. We used Claude, an AI assistant, to help write code and text.
-
-Made by Aaradhya Jain and Aaditya Kore, team Table For Two.
+Made by **Aaradhya Jain** and **Aaditya Kore**, Dwarkadas J. Sanghvi College of Engineering, Mumbai.
