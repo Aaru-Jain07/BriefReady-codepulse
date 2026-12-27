@@ -42,7 +42,7 @@ Questions people ask|Log kya poochte hain|लोग क्या पूछते
 Can it make things up?|Kya yeh apne mann se kuch likh deta hai?|क्या यह अपने मन से कुछ लिख देता है?
 No. A line is marked confirmed only when the client’s exact words back it up, or when you or the client answered it. Everything else stays open.|Nahi. Line tabhi confirmed hoti hai jab client ke wahi shabd maujood hon, ya aapne ya client ne answer diya ho. Baaki sab khula rehta hai.|नहीं। लाइन तभी पक्की मानी जाती है जब क्लाइंट के वही शब्द मौजूद हों, या आपने या क्लाइंट ने जवाब दिया हो। बाक़ी सब खुला रहता है।
 Do I need an account?|Kya account banana padega?|क्या अकाउंट बनाना पड़ेगा?
-No. Your work stays in your browser until you choose to send a link.|Nahi. Jab tak aap link nahi bhejte, aapka kaam aapke browser mein hi rehta hai.|नहीं। जब तक आप लिंक नहीं भेजते, आपका काम आपके ब्राउज़र में ही रहता है।
+No. Nothing is saved: a refresh starts again, so copy or download your brief before you leave.|Nahi. Kuch save nahi hota: refresh karne par sab naya shuru hota hai, isliye jaane se pehle brief copy ya download kar lijiye.|नहीं। कुछ सेव नहीं होता: रिफ़्रेश करने पर सब नया शुरू होता है, इसलिए जाने से पहले ब्रीफ़ कॉपी या डाउनलोड कर लीजिए।
 What does the client see?|Client ko kya dikhta hai?|क्लाइंट को क्या दिखता है?
 Only the open questions, one at a time, with answers to tap. They don’t see your notes or your hours.|Sirf khule sawaal, ek ek karke, tap karne wale answers ke saath. Aapke notes ya ghante unhe nahi dikhte.|सिर्फ़ खुले सवाल, एक-एक करके, चुनने वाले जवाबों के साथ। आपके नोट या घंटे उन्हें नहीं दिखते।
 Does it use AI?|Kya isme AI hai?|क्या इसमें AI है?
@@ -247,11 +247,11 @@ What should the brief say?|Brief mein kya likha ho?|ब्रीफ़ में
 Save|Save kijiye|सेव कीजिए
 Remove this answer|Yeh answer hataiye|यह जवाब हटाइए
 Start a new brief?|Naya brief shuru karein?|नया ब्रीफ़ शुरू करें?
-This brief is only saved in this browser. Copy or download it first if you need it.|Yeh brief sirf isi browser mein save hai. Zaroorat ho to pehle copy ya download kar lijiye.|यह ब्रीफ़ सिर्फ़ इसी ब्राउज़र में सेव है। ज़रूरत हो तो पहले कॉपी या डाउनलोड कर लीजिए।
+This brief is not saved. Copy or download it first if you need it.|Yeh brief save nahi hai. Zaroorat ho to pehle copy ya download kar lijiye.|यह ब्रीफ़ सेव नहीं है। ज़रूरत हो तो पहले कॉपी या डाउनलोड कर लीजिए।
 Start new|Naya shuru kijiye|नया शुरू कीजिए
 Keep this one|Yahi rakhiye|यही रखिए
 That answer link is broken. Ask the client to send it again.|Answer wala link toota hua hai. Client se phir bhejne ko kahiye.|जवाब वाला लिंक टूटा हुआ है। क्लाइंट से फिर भेजने को कहिए।
-These answers are for another brief. Open them in the browser where you made that brief.|Yeh answers kisi aur brief ke hain. Usi browser mein kholiye jisme woh brief banaya tha.|ये जवाब किसी और ब्रीफ़ के हैं। उसी ब्राउज़र में खोलिए जिसमें वह ब्रीफ़ बनाया था।
+These answers are for another brief. Open the link in the browser where you made that brief.|Yeh answers kisi aur brief ke hain. Usi browser mein kholiye jisme woh brief banaya tha.|ये जवाब किसी और ब्रीफ़ के हैं। उसी ब्राउज़र में खोलिए जिसमें वह ब्रीफ़ बनाया था।
 Not more than #k|#k se zyada nahi|#k से ज़्यादा नहीं
 Not more than # lakh|# lakh se zyada nahi|# लाख से ज़्यादा नहीं
 Online ordering|Online ordering|ऑनलाइन ऑर्डर
@@ -377,11 +377,12 @@ Any page after that is extra work|Uske baad har page extra kaam hai|उसके
 Get the page names before design|Design se pehle pages ke naam lijiye|डिज़ाइन से पहले पेजों के नाम लीजिए
 New page ideas will cost extra.|Naye pages ke alag paise lagenge.|नए पेजों के अलग पैसे लगेंगे।`;
   const D = {}; T.trim().split('\n').forEach(l => { const [en, hl, hi] = l.split('|'); D[en] = { hl, hi }; });
-  let lang = 'en'; try { lang = localStorage.getItem('briefready.lang') || 'en'; } catch (e) { /* private window */ } if (!/^(en|hl|hi)$/.test(lang)) lang = 'en';
+  // Nothing is remembered: opening or refreshing the site starts again in English. Only moving between our pages, or changing the language, keeps the choice.
+  let lang = 'en', kept = false; try { const ss = sessionStorage; kept = ss.getItem('briefready.keep') === '1'; ss.removeItem('briefready.keep'); localStorage.removeItem('briefready.lang'); localStorage.removeItem('briefready.1'); localStorage.removeItem('briefready.demo'); const n = performance.getEntriesByType('navigation')[0]; if (n && n.type === 'reload' && !kept) ss.removeItem('briefready.lang'); lang = ss.getItem('briefready.lang') || 'en'; } catch (e) { /* private window */ } if (!/^(en|hl|hi)$/.test(lang)) lang = 'en';
   const NUM = /\d[\d,]*/g, miss = new Set();
   function tr(s, to) { to = to || lang; if (to === 'en' || !s) return s; const k = String(s).replace(/\s+/g, ' ').trim(); if (!k) return s; let d = D[k], n; if (!d) { n = k.match(NUM) || []; d = D[k.replace(NUM, '#')]; } if (!d) { if (/[a-z]{3}/i.test(k)) miss.add(k); return s; } let o = d[to]; if (n) { let i = 0; o = o.replace(/#/g, () => n[i++]); } return String(s).replace(String(s).trim(), () => o); }
   function walk(e) { if (lang === 'en') return; if (e.nodeType === 3) { if (e.parentElement && !e.parentElement.closest('[data-raw],script,style,option,textarea')) { const v = tr(e.data); if (v !== e.data) e.data = v; } return; } if (e.nodeType !== 1 || e.closest('[data-raw]')) return; if (/^(SCRIPT|STYLE)$/.test(e.tagName)) return; for (const a of ['placeholder']) if (e.hasAttribute(a)) { const v = tr(e.getAttribute(a)); if (v !== e.getAttribute(a)) e.setAttribute(a, v); } [...e.childNodes].forEach(walk); }
-  function start() { const sel = document.createElement('select'); sel.className = 'lang'; sel.setAttribute('aria-label', 'Language'); sel.dataset.raw = ''; sel.innerHTML = [['en', 'English'], ['hl', 'Hinglish'], ['hi', 'हिन्दी']].map(([k, v]) => `<option value="${k}"${k === lang ? ' selected' : ''}>${v}</option>`).join(''); sel.onchange = () => { try { localStorage.setItem('briefready.lang', sel.value); } catch (e) { /* fine */ } location.reload(); };
+  function start() { const sel = document.createElement('select'); sel.className = 'lang'; sel.setAttribute('aria-label', 'Language'); sel.dataset.raw = ''; sel.innerHTML = [['en', 'English'], ['hl', 'Hinglish'], ['hi', 'हिन्दी']].map(([k, v]) => `<option value="${k}"${k === lang ? ' selected' : ''}>${v}</option>`).join(''); sel.onchange = () => { try { sessionStorage.setItem('briefready.keep', '1'); sessionStorage.setItem('briefready.lang', sel.value); } catch (e) { /* fine */ } location.reload(); };
     const nav = document.querySelector('.top nav'), last = nav.querySelector('.btn'); last ? last.before(sel) : nav.after(sel); document.documentElement.lang = lang === 'hl' ? 'hi-Latn' : lang; if (lang === 'en') return; walk(document.body); new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => n.isConnected && walk(n)))).observe(document.body, { childList: true, subtree: true }); }
-  const api = { tr, walk, start, lang, D, miss }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else { root.I18N = api; start(); }
+  const api = { tr, walk, start, lang, kept, D, miss }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else { root.I18N = api; start(); }
 })(typeof self !== 'undefined' ? self : this);

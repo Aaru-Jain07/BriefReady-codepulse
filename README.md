@@ -168,7 +168,7 @@ stateDiagram-v2
 | Client page in five languages | A check by native Marathi and Gujarati speakers |
 | Text chats and files | Screenshots and voice notes |
 
-Drafts are kept in one browser. There are no accounts.
+Every visit and every refresh starts clean, and there are no accounts. A brief is stored in the browser only after a client link is made for it, so the client's answers can find it. Accounts and saved briefs are for a later round.
 
 ## 🚀 Run it
 
