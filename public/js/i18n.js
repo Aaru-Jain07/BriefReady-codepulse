@@ -3,6 +3,8 @@
 (function (root) {
   'use strict';
   const T = `
+Start the guided tour|Guided tour shuru kijiye|गाइडेड टूर शुरू कीजिए
+Take the guided tour|Guided tour dekhiye|गाइडेड टूर देखिए
 How it works|Kaise chalta hai|यह कैसे चलता है
 Why it matters|Kyun zaroori hai|यह क्यों ज़रूरी है
 Languages|Bhashayein|भाषाएँ

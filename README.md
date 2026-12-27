@@ -1,8 +1,10 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="BriefReady. Your client said simple website. Now what?">
+<a href="https://brief-ready-codepulse.vercel.app"><img src="docs/banner.svg" width="100%" alt="BriefReady. Your client said simple website. Now what?"></a>
 
-<!-- live -->
+**Live site: https://brief-ready-codepulse.vercel.app**
+
+**[▶ Start the guided tour](https://brief-ready-codepulse.vercel.app/app/?tour=1)**
 
 <img src="docs/img/check.jpg" width="92%" alt="BriefReady reading a bakery message: 2 clear, 5 unclear, 7 missing, with a thread from a line to the client's words">
 
@@ -28,14 +30,22 @@
 |---|---|
 | **What it is** | A website for freelancers and small studios. Paste the client's message or a WhatsApp chat. It shows what is clear, unclear and missing, asks the right questions, and builds a brief both sides can agree on. |
 | **The problem** | “Bhai ek simple website chahiye, Diwali se pehle, 40k ke aas paas.” That sounds clear, but 12 of the 14 decisions a developer needs are still open. People guess, build, and then build again without pay. |
-| **Try it** | Open the site and press **See a real example**. No sign-up. |
+| **Try it** | [Start the guided tour](https://brief-ready-codepulse.vercel.app/app/?tour=1). It shows the freelancer side and the client side in under 2 minutes. No sign-up. |
 | **What is different** | It asks first about the guess that would cost the most hours · Every line is joined to the exact words behind it · The client answers by tapping, in their own language, on a link · A guess is never shown as a fact |
 | **Works without** | Any key, account or database. Those only add extras. |
 | **Honest limits** | We tested the reader on 148 messages we wrote ourselves. [Full list ↓](#-what-is-real-and-what-is-not-yet) |
 
 ![The whole flow: paste, check, ask, brief](docs/demo.gif)
 
-## ▶ Judge's 3-minute tour
+## ▶ Judge's tour
+
+**The quick way:** [start the guided tour](https://brief-ready-codepulse.vercel.app/app/?tour=1). It has 15 short steps on the real product. Press **Next**, do each step by hand, or press **Play by itself** and watch. It runs on a demo copy, so it never touches a brief you already have. It also works in Hinglish and Hindi, and on a phone.
+
+<table>
+<tr><td width="50%"><img src="docs/img/tour-proof.jpg" alt="Tour step: every line shows its proof"><br>You are the freelancer</td><td width="50%"><img src="docs/img/tour-client.jpg" alt="Tour step: the client page on a phone"><br>Now you are the client, on the real client page</td></tr>
+</table>
+
+**On your own:**
 
 1. **See a real example.** Press the button on the first page. The bakery message opens: 2 clear, 5 unclear, 7 missing.
 2. **Point at a line.** A thread runs to the client's words. Look at the warning too: “Payment baad mein” is read as a payment risk, not as an online payment feature.
@@ -151,6 +161,7 @@ stateDiagram-v2
 | Real today | Not yet |
 |---|---|
 | Reading, questions, client link, brief, versions, three site languages | Client agreeing with a one-time code (Round 3) |
+| Guided tour on the real product, in three languages |  |
 | Works with no keys and no database | Marking extra work in later messages (Round 3) |
 | 16 automatic checks | Price range from agreed lines (Round 3) |
 | Reader tested on 148 messages we wrote and marked ourselves | A test on real messages from other people (Round 2). We expect a lower score. |
@@ -177,6 +188,7 @@ npm test                 # 16 checks
 | `public/js/engine.js` | Reads the message. Rules only, no network |
 | `public/js/flow.js` | WhatsApp chats, question order, ready answers, versions |
 | `public/js/app.js`, `reply.js` | The tool and the client page |
+| `public/js/tour.js` | The guided tour, which drives the real app and the real client page |
 | `public/js/i18n.js` | Hinglish and Hindi for the whole site |
 | `api/index.js` | Saved links, answers, optional second reader |
 | `test/run.test.js` | Checks for the rules, links, languages and server |
