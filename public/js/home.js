@@ -1,0 +1,5 @@
+(() => { const d = document.getElementById('desk'), T = Thread(d, d.querySelector('.threads')), li = [...d.querySelectorAll('li')], on = e => T.show(e, [...d.querySelectorAll(`mark[data-k="${e.dataset.k}"]`)]);
+  let i = 0, stop = matchMedia('(prefers-reduced-motion:reduce)').matches; const go = () => { if (stop) return; on(li[i % li.length]); if (++i < li.length + 1) T.later(go, 1700); };   // plays once, then waits for the reader
+  li.forEach(e => ['pointerenter', 'focus'].forEach(k => e.addEventListener(k, () => { stop = true; on(e); }))); d.querySelectorAll('mark').forEach(m => m.addEventListener('pointerenter', () => { stop = true; on(li.find(e => e.dataset.k === m.dataset.k)); }));
+  document.fonts.ready.then(() => { stop ? on(li[0]) : T.later(go, 500); });
+  const top = Object.entries(Flow.REDO).sort((a, b) => b[1] - a[1]).slice(0, 7), max = top[0][1]; document.getElementById('bars').innerHTML = top.map(([k, h]) => `<li>${Flow.SHORT[k]}<i style="width:${h / max * 100}%"></i><b>${h} hours</b></li>`).join(''); })();
