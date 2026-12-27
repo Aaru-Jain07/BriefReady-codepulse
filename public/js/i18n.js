@@ -4,6 +4,7 @@
   'use strict';
   const T = `
 Home|Home|होम
+You can still change any line on the Check step.|Check step par aap ab bhi koi bhi line badal sakte hain.|जाँच वाले क़दम पर आप अब भी कोई भी लाइन बदल सकते हैं।
 Previous question|Pichhla sawaal|पिछला सवाल
 Back to top|Upar jaiye|ऊपर जाइए
 Open the sample|Sample kholiye|सैंपल खोलिए
